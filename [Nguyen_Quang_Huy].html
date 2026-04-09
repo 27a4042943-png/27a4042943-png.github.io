@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Password Checker</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102,126,234,0.5);
+        }
+
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .strength-bar {
+            height: 8px;
+            border-radius: 5px;
+            margin-top: 10px;
+            background: #ddd;
+            overflow: hidden;
+        }
+
+        .strength {
+            height: 100%;
+            width: 0%;
+            transition: 0.4s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🔐 Kiểm tra mật khẩu</h2>
+
+    <input type="password" id="password" placeholder="Nhập mật khẩu...">
+
+    <button onclick="kiemTra()">Kiểm tra</button>
+
+    <div class="strength-bar">
+        <div id="strength" class="strength"></div>
+    </div>
+
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+function kiemTra() {
+    let password = document.getElementById("password").value;
+    let message = document.getElementById("message");
+    let strengthBar = document.getElementById("strength");
+
+    let errors = [];
+
+    if (password.length < 8) errors.push("Ít nhất 8 ký tự");
+    if (!/[A-Z]/.test(password)) errors.push("Có chữ hoa");
+    if (!/[a-z]/.test(password)) errors.push("Có chữ thường");
+    if (!/[0-9]/.test(password)) errors.push("Có số");
+    if (!/[!@#$%^&*(),.?\":{}|<>]/.test(password)) errors.push("Có ký tự đặc biệt");
+
+    if (errors.length > 0) {
+        message.className = "message error";
+        message.innerHTML = "❌ Mật khẩu chưa hợp lệ:<br>" + errors.join("<br>");
+        strengthBar.style.width = "20%";
+        strengthBar.style.background = "red";
+    } else {
+        let doManh = danhGia(password);
+        message.className = "message success";
+        message.innerHTML = "✅ Mật khẩu hợp lệ!<br>Độ mạnh: " + doManh;
+
+        if (doManh === "Yếu") {
+            strengthBar.style.width = "40%";
+            strengthBar.style.background = "orange";
+        } else if (doManh === "Trung bình") {
+            strengthBar.style.width = "70%";
+            strengthBar.style.background = "gold";
+        } else {
+            strengthBar.style.width = "100%";
+            strengthBar.style.background = "green";
+        }
+    }
+}
+
+function danhGia(password) {
+    if (password.length === 8) return "Yếu";
+    if (password.length < 12) return "Trung bình";
+    return "Mạnh";
+}
+</script>
+
+</body>
+</html>
